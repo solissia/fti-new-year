@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#170e2b">
+  <title>Новогодняя рулетка ФТИ КФУ</title>
+  <meta name="description" content="Новогодняя рулетка предсказаний для студентов Физико-технического института КФУ имени В. И. Вернадского.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23251839'/%3E%3Cpath d='M32 6Q36 28 58 32Q36 36 32 58Q28 36 6 32Q28 28 32 6Z' fill='%23f0c781'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --cream: #fff3dc;
+      --gold: #f0c781;
+      --soft: #d7c6de;
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "Golos Text", system-ui, sans-serif;
+      --spin-time: 4.2s;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 280px;
+      color: var(--cream);
+      font-family: var(--sans);
+      background: #160e29;
+    }
+    button { font: inherit; }
+    button:focus-visible { outline: 3px solid #fff4d7; outline-offset: 6px; }
+    .scene {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      min-height: 100svh;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 68% 47%, #54345680 0%, transparent 55%),
+        radial-gradient(ellipse at 14% 12%, #302347 0%, transparent 51%),
+        linear-gradient(140deg, #12162e, #20112e 56%, #130b22);
+    }
+    .scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      opacity: .31;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' opacity='.18' filter='url(%23n)' d='M0 0h220v220H0z'/%3E%3C/svg%3E");
+    }
+    .scene::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 61px 34px 32px;
+      border: 1px solid #eec08128;
+      border-radius: 2px;
+      pointer-events: none;
+      mask-image: linear-gradient(117deg, #000 10%, #0007 45%, #000 94%);
+    }
+    .snow, .garland, .branches, .ornaments {
+      position: absolute;
+      pointer-events: none;
+    }
+    .snow { inset: 0; width: 100%; height: 100%; z-index: -1; }
+    .garland { top: 0; left: 0; width: 100%; height: clamp(63px, 8vw, 115px); z-index: 3; overflow: visible; }
+    .garland-wire { fill: none; stroke: #a881688c; stroke-width: 1.15; vector-effect: non-scaling-stroke; }
+    .bulb { color: var(--bulb); animation: twinkle var(--period) ease-in-out infinite alternate; animation-delay: var(--delay); }
+    .bulb .glow { fill: currentColor; opacity: .35; filter: url(#bulb-glow); }
+    .bulb .glass { fill: currentColor; }
+    .bulb .socket { fill: #ae8a6e; }
+    .bulb .shine { fill: #fff6dc; opacity: .83; }
+    @keyframes twinkle { from { opacity: .65; } to { opacity: 1; } }
+
+    .ornaments { inset: 0; z-index: 1; }
+    .lantern {
+      position: absolute;
+      top: var(--drop);
+      left: var(--left);
+      width: var(--w);
+      height: calc(var(--w) * 1.26);
+      border-radius: 44% 44% 47% 47% / 29% 29% 34% 34%;
+      border: 1px solid var(--edge);
+      background:
+        radial-gradient(ellipse at 43% 43%, var(--light), transparent 68%),
+        repeating-linear-gradient(90deg, transparent 0 13%, #45173638 14% 16%, transparent 17% 23%),
+        linear-gradient(90deg, var(--shade), var(--color) 28% 72%, var(--shade));
+      box-shadow: inset 0 0 14px #280c2b72, 0 0 26px var(--halo), 0 9px 16px #0e082a70;
+      transform-origin: 50% calc(-1 * var(--drop));
+      animation: sway 7s ease-in-out infinite alternate;
+      animation-delay: var(--delay);
+    }
+    .lantern::before {
+      content: "";
+      position: absolute;
+      width: 1px;
+      height: var(--drop);
+      background: linear-gradient(#ac825b80, #ddae6b);
+      bottom: 100%;
+      left: 50%;
+    }
+    .lantern::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      width: 3px;
+      height: calc(var(--w) * .34);
+      transform: translateX(-50%);
+      background: linear-gradient(#ebbc78 38%, var(--edge) 45%, transparent);
+    }
+    .lantern span {
+      position: absolute;
+      inset: -2px 23%;
+      border-block: 3px solid #d5ab75;
+      border-radius: 8%;
+    }
+    .lantern span::after {
+      content: "✧";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #ffe2aa;
+      font-size: calc(var(--w) * .46);
+      opacity: .75;
+    }
+    .lantern--berry { --left: 5.2%; --w: 43px; --drop: 122px; --delay: -2s; --edge: #e9938d; --shade: #652043; --color: #b94a63; --light: #f9988290; --halo: #e65c683c; }
+    .lantern--gold { --left: 91.8%; --w: 53px; --drop: 108px; --delay: -5s; --edge: #edbe79; --shade: #713e43; --color: #bc704d; --light: #ffd17dbb; --halo: #ffc05938; }
+    .lantern--violet { --left: 96.6%; --w: 31px; --drop: 189px; --delay: -3s; --edge: #bf91be; --shade: #472351; --color: #865184; --light: #eeb1df79; --halo: #ae71c541; }
+    @keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
+    .branches { bottom: 0; width: min(36vw, 530px); height: auto; z-index: 1; }
+    .branches--left { left: 0; }
+    .branches--right { right: 0; transform: scaleX(-1); }
+    .layout {
+      width: min(100% - 152px, 1220px);
+      margin-inline: auto;
+      padding: 125px 0 106px;
+      display: grid;
+      grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+      gap: clamp(8px, 3vw, 48px);
+      align-items: center;
+      z-index: 2;
+    }
+    .intro { padding-inline-start: clamp(0px, 1.5vw, 24px); }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 21px;
+      color: var(--gold);
+      font-weight: 600;
+      font-size: .79rem;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .eyebrow svg { width: 20px; height: 20px; flex: none; }
+    h1 {
+      margin: 0;
+      font: 700 clamp(4.3rem, 7.15vw, 7.3rem) / .86 var(--serif);
+      letter-spacing: -.055em;
+      text-wrap: nowrap;
+    }
+    h1 span, h1 em { display: block; }
+    h1 em { margin-top: .06em; color: var(--gold); font-weight: 700; }
+    .intro-rule {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 100px;
+      margin: 28px 0 20px;
+      color: var(--gold);
+    }
+    .intro-rule::before { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, var(--gold), #e3b97868); }
+    .intro-rule svg { width: 11px; height: 11px; }
+    .intro-copy {
+      max-width: 34ch;
+      margin: 0;
+      color: var(--soft);
+      font-size: clamp(1rem, 1.38vw, 1.16rem);
+      line-height: 1.65;
+    }
+
+    .game { width: min(100%, 604px); justify-self: center; }
+    .wheel-stage { position: relative; aspect-ratio: 1; }
+    .wheel-stage::before, .wheel-stage::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      border-radius: 50%;
+    }
+    .wheel-stage::before { inset: 1%; border: 1px solid #edc68044; }
+    .wheel-stage::after { inset: 3.2%; border: 1px dashed #e2b98450; }
+    .wheel-shadow {
+      position: absolute;
+      inset: 6%;
+      border-radius: 50%;
+      box-shadow: 0 22px 57px #0b051caa, 0 0 64px #db906537;
+    }
+    .wheel {
+      position: absolute;
+      inset: 5.8%;
+      border-radius: 50%;
+      width: 88.4%;
+      height: 88.4%;
+      transform: rotate(var(--angle, 0deg));
+    }
+    .wheel.is-spinning { transition: transform var(--spin-time) cubic-bezier(.12, .68, .15, 1); }
+    .pointer {
+      position: absolute;
+      top: 1.9%;
+      left: 50%;
+      width: 9.5%;
+      height: 12.5%;
+      z-index: 4;
+      transform: translateX(-50%);
+      overflow: visible;
+      filter: drop-shadow(0 5px 4px #31141699);
+      pointer-events: none;
+    }
+    .orbit-sparkle { position: absolute; width: 5.9%; height: auto; aspect-ratio: 1; color: #ffd999; filter: drop-shadow(0 0 8px #f6b86870); pointer-events: none; }
+    .orbit-sparkle:nth-of-type(2) { left: 4%; top: 16%; }
+    .orbit-sparkle:nth-of-type(3) { right: 1%; top: 23%; width: 4%; }
+    .orbit-sparkle:nth-of-type(4) { right: 4%; bottom: 12%; }
+    .orbit-sparkle:nth-of-type(5) { left: 3%; bottom: 20%; width: 3.5%; }
+    .spin-button {
+      position: absolute;
+      z-index: 5;
+      inset: 37.2%;
+      width: 25.6%;
+      height: 25.6%;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 3%;
+      border: 2px solid #ffe6aa;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 40% 14%, #b44f5c, #832442 55%, #5d1735 92%);
+      color: #fff5dc;
+      box-shadow: 0 0 0 4px #a46b46, 0 0 0 6px #f4cd83, 0 9px 23px 4px #2c0f26c9, inset 0 0 20px #48162c77;
+      cursor: pointer;
+      font-size: clamp(.85rem, 2.45vw, 1.5rem);
+      font-weight: 700;
+      transition: filter .2s, scale .2s;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .spin-button::before { content: ""; position: absolute; inset: 6%; border: 1px solid #ffc7836b; border-radius: 50%; pointer-events: none; }
+    .spin-button svg { width: 21%; height: auto; color: #ffda9d; filter: drop-shadow(0 0 6px #ffd28195); }
+    .spin-button:hover:not(:disabled) { filter: brightness(1.19); scale: 1.035; }
+    .spin-button:active:not(:disabled) { scale: .98; }
+    .spin-button:disabled { cursor: wait; }
+    .game-status {
+      min-height: 1.4em;
+      margin: 13px 0 0;
+      text-align: center;
+      color: var(--soft);
+      font-size: .9rem;
+      letter-spacing: .035em;
+    }
+
+    dialog {
+      position: fixed;
+      width: min(490px, calc(100% - 32px));
+      max-height: calc(100% - 32px);
+      margin: auto;
+      padding: clamp(24px, 6vw, 44px);
+      overflow: auto;
+      border: 1px solid #d9aa67;
+      border-radius: 21px;
+      background: radial-gradient(ellipse at 50% 0, #58314f, transparent 75%), #21142f;
+      color: var(--cream);
+      box-shadow: 0 0 0 5px #f0bf7740, 0 22px 85px #0c061bc7, inset 0 0 0 6px #f0bf771c;
+      text-align: center;
+    }
+    dialog[open] { animation: reveal .36s ease-out both; }
+    dialog::backdrop { background: #11091ebd; backdrop-filter: blur(7px); }
+    @keyframes reveal { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+    .result-close {
+      position: absolute;
+      top: 13px;
+      right: 13px;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      border: 1px solid transparent;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--cream);
+      cursor: pointer;
+    }
+    .result-close:hover { border-color: #e3bc8080; background: #f7ce8816; }
+    .result-close svg { height: 17px; width: 17px; }
+    .result-icon {
+      display: grid;
+      place-items: center;
+      width: 76px;
+      height: 76px;
+      margin: 1px auto 16px;
+      border: 1px solid #f0c78180;
+      border-radius: 50%;
+      color: #ffe4a8;
+      background: #ebbd7a15;
+      box-shadow: 0 0 29px #f4b65d2e;
+    }
+    .result-icon svg { width: 43px; height: 43px; }
+    .result-title { margin: 0 0 12px; color: var(--gold); font: 700 clamp(2.15rem, 8vw, 3.1rem) /.98 var(--serif); }
+    .prediction { margin: 0 auto 25px; max-width: 30ch; font-size: 1.12rem; line-height: 1.55; }
+    .again {
+      min-height: 48px;
+      padding: 11px 26px;
+      border: 1px solid #ffd794;
+      border-radius: 999px;
+      background: #eeca87;
+      color: #312035;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .again:hover { background: #ffe2a9; }
+    .confetti { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; pointer-events: none; z-index: 8; }
+
+    @media (max-width: 1050px) {
+      .layout { width: calc(100% - 110px); }
+      .lantern--berry { --left: 4.4%; --w: 35px; --drop: 90px; }
+      .lantern--gold { --left: 91%; --w: 42px; --drop: 85px; }
+      .lantern--violet { --left: 96%; --w: 28px; --drop: 150px; }
+    }
+    @media (max-width: 760px) {
+      .scene { align-items: flex-start; }
+      .scene::after { inset: 49px 13px 14px; }
+      .garland { left: 50%; min-width: 845px; transform: translateX(-50%); }
+      .layout { width: min(100% - 56px, 525px); grid-template-columns: 1fr; gap: 22px; padding: 102px 0 87px; }
+      .intro { padding: 0; text-align: center; }
+      .eyebrow { justify-content: center; margin-bottom: 12px; font-size: .75rem; letter-spacing: .13em; }
+      .eyebrow svg { width: 17px; height: 17px; }
+      h1 { font-size: clamp(2.5rem, 8.6vw, 4.35rem); line-height: .91; }
+      h1 span { display: inline; }
+      .intro-rule { margin: 15px auto 11px; width: 55px; }
+      .intro-rule::after { content: ""; height: 1px; flex: 1; background: linear-gradient(270deg, var(--gold), #e3b97868); }
+      .intro-copy { margin-inline: auto; font-size: 1rem; line-height: 1.46; }
+      .game { width: min(100%, 460px); }
+      .spin-button { font-size: clamp(.85rem, 3.9vw, 1.35rem); }
+      .game-status { margin-top: 9px; }
+      .lantern--berry { --left: 5%; --w: 25px; --drop: 72px; }
+      .lantern--gold { --left: 87%; --w: 31px; --drop: 63px; }
+      .lantern--violet { display: none; }
+      .branches { width: min(42vw, 280px); }
+    }
+    @media (max-width: 345px) {
+      .layout { width: calc(100% - 40px); }
+      .eyebrow { font-size: .68rem; }
+      h1 { font-size: 2.3rem; }
+      .spin-button { box-shadow: 0 0 0 2px #a46b46, 0 0 0 4px #f4cd83, 0 5px 15px #2c0f26c9; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :root { --spin-time: 0s; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="sparkle" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M12 0c1.26 7.4 4.6 10.74 12 12-7.4 1.26-10.74 4.6-12 12C10.74 16.6 7.4 13.26 0 12 7.4 10.74 10.74 7.4 12 0Z"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="scene">
+    <canvas class="snow" aria-hidden="true"></canvas>
+    <svg class="garland" viewBox="0 0 1440 108" preserveAspectRatio="none" aria-hidden="true">
+      <defs><filter id="bulb-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.1"/></filter></defs>
+      <path class="garland-wire" d="M-25 6 Q164 119 365 37 Q529 119 724 43 Q929 122 1096 34 Q1292 116 1465 3"/>
+      <g id="garland-bulbs"></g>
+    </svg>
+    <div class="ornaments" aria-hidden="true">
+      <div class="lantern lantern--berry"><span></span></div>
+      <div class="lantern lantern--gold"><span></span></div>
+      <div class="lantern lantern--violet"><span></span></div>
+    </div>
+    <svg class="branches branches--left" viewBox="0 0 500 260" aria-hidden="true"><use href="#fir"/></svg>
+    <svg class="branches branches--right" viewBox="0 0 500 260" aria-hidden="true"><use href="#fir"/></svg>
+
+    <div class="layout">
+      <header class="intro">
+        <p class="eyebrow"><svg aria-hidden="true"><use href="#sparkle"/></svg> Новогодняя рулетка ФТИ</p>
+        <h1><span>Что тебе</span> <span>готовит</span> <em>Новый год?</em></h1>
+        <div class="intro-rule" aria-hidden="true"><svg><use href="#sparkle"/></svg></div>
+        <p class="intro-copy">Крути колесо — лови удачу на сессии и приятные сюрпризы в новом году!</p>
+      </header>
+
+      <section class="game" aria-label="Рулетка предсказаний">
+        <div class="wheel-stage">
+          <div class="wheel-shadow" aria-hidden="true"></div>
+          <canvas class="wheel" width="1000" height="1000" aria-hidden="true"></canvas>
+          <svg class="pointer" viewBox="0 0 52 68" aria-hidden="true">
+            <defs><linearGradient id="pointer-gold" x2="0.85" y2="1"><stop stop-color="#fff5c3"/><stop offset=".49" stop-color="#eec17b"/><stop offset="1" stop-color="#a86639"/></linearGradient></defs>
+            <path d="M26 64C21 53 5 35 5 23a21 21 0 1 1 42 0c0 12-16 30-21 41Z" fill="url(#pointer-gold)" stroke="#ffedba" stroke-width="2"/>
+            <path d="M26 54C19 43 10 32 10 23a16 16 0 0 1 32 0c0 9-9 20-16 31Z" fill="none" stroke="#92532f" stroke-opacity=".65"/>
+            <circle cx="26" cy="23" r="7" fill="#8f3451" stroke="#fff1b3" stroke-width="1.5"/>
+          </svg>
+          <svg class="orbit-sparkle" aria-hidden="true"><use href="#sparkle"/></svg>
+          <svg class="orbit-sparkle" aria-hidden="true"><use href="#sparkle"/></svg>
+          <svg class="orbit-sparkle" aria-hidden="true"><use href="#sparkle"/></svg>
+          <svg class="orbit-sparkle" aria-hidden="true"><use href="#sparkle"/></svg>
+          <button class="spin-button" type="button" aria-label="Крутить колесо предсказаний">
+            <svg viewBox="0 0 28 24" aria-hidden="true"><use href="#sparkle" width="21" height="21" x="1" y="3"/><use href="#sparkle" width="8" height="8" x="19" y="1"/></svg>
+            Крутить
+          </button>
+        </div>
+        <p class="game-status" aria-live="polite"></p>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="result-title" aria-describedby="prediction">
+    <button class="result-close" type="button" aria-label="Закрыть предсказание">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg>
+    </button>
+    <div class="result-icon" aria-hidden="true"></div>
+    <h2 class="result-title" id="result-title">Твоё предсказание</h2>
+    <p class="prediction" id="prediction"></p>
+    <button class="again" type="button" aria-label="Крутить ещё" autofocus>Крутить ещё</button>
+  </dialog>
+  <canvas class="confetti" popover="manual" hidden aria-hidden="true"></canvas>
+
+  <script>
+    "use strict";
+
+    const predictions = [
+      { icon: "star", text: "Сессия пролетит легко. Успеешь и зачёты собрать, и мандарины доесть." },
+      { icon: "book", text: "В новом году перестанешь прогуливать (наверное)" },
+      { icon: "coin", text: "Стипендия придёт как раз к твоему маленькому «хочу». Можно брать!" },
+      { icon: "moon", text: "В новом году случайная встреча станет началом прекрасной дружбы. Будет кому отправлять смешные видео в три часа ночи." },
+      { icon: "check", text: "Тебя ждёт автомат. Тот самый, который ставят в зачётку." },
+      { icon: "tree", text: "Новогодняя ночь подарит тебе историю, которую вы с друзьями будете вспоминать весь год." },
+      { icon: "pen", text: "Курсовую похвалят. Разрешается перечитать сообщение от препода несколько раз." },
+      { icon: "heart", text: "Тебя ждут и любовь, и зачёт. Удача сегодня щедрая." },
+      { icon: "gift", text: "На экзамене вытянешь свой любимый билет. Да, такие тоже бывают!" },
+      { icon: "snow", text: "В новом году соберёшь чемодан для поездки, о которой давно мечтаешь. Начинай выбирать плейлист!" },
+      { icon: "star", text: "Интегралы возьмутся, зачёты сдадутся, каникулы начнутся. Всё по плану!" },
+      { icon: "book", text: "Желание, загаданное под бой курантов, сбудется. Приготовь место для радости!" },
+      { icon: "coin", text: "Найдёшь деньги в зимней куртке. Поздравляем с премией от прошлогоднего тебя!" },
+      { icon: "moon", text: "В новом году откроешь новое любимое место. Потом приведёшь туда всех своих." },
+      { icon: "check", text: "Лабораторные примут, зачёт поставят, вечер освободится для чего-нибудь вкусного." },
+      { icon: "tree", text: "Закроешь сессию и первым напишешь в чат «ну что, гулять?»." },
+      { icon: "pen", text: "Код запустится с первого раза. Маленькое чудо тоже считается новогодним." },
+      { icon: "heart", text: "Тебя ждёт свидание, после которого будешь улыбаться всю дорогу домой." },
+      { icon: "gift", text: "Получишь подарок, который попадёт прямо в сердечко. Кто-то очень внимательно тебя слушал." },
+      { icon: "snow", text: "Твой pull request примут с комментарием «красиво!». Можно сделать скриншот на память." },
+      { icon: "star", text: "В новом году решишься на маленькую авантюру. Она окажется твоим любимым приключением." },
+      { icon: "book", text: "Впереди вечер с любимыми людьми, после которого галерея пополнится сотней счастливых фотографий." },
+      { icon: "coin", text: "После зачёта тебя будут ждать тёплая булочка и сообщение «я тобой горжусь»." },
+      { icon: "moon", text: "Найдёшь баг за пять минут. Остальной вечер официально твой." },
+      { icon: "check", text: "В новом году появится увлечение, ради которого захочется пораньше просыпаться. Да, даже в выходной!" },
+      { icon: "tree", text: "На зачёте по программированию попадётся задача, которую тебе понравится решать." },
+      { icon: "pen", text: "Твоя программа заработает на любом ноутбуке. Почувствуешь себя немного волшебником." },
+      { icon: "heart", text: "Тот, кто присылает тебе мемы про ФТИ, позовёт тебя на какао. В этот раз с настоящими сердечками." },
+      { icon: "gift", text: "Кто-то исполнит твоё маленькое «давно хочу». Просто потому, что любит тебя радовать." },
+      { icon: "snow", text: "Твой сайт понравится преподавателю. Особенно та деталь, которой ты сам гордишься." },
+      { icon: "star", text: "В новом году найдётся повод нарядиться, собрать друзей и заказать самый большой торт." },
+      { icon: "book", text: "Напишешь скрипт, который сэкономит тебе целый вечер. Хороший повод заказать пиццу." },
+      { icon: "coin", text: "SQL-запрос вернёт всё, что нужно. Удача тоже ответит без задержки." },
+      { icon: "moon", text: "Между экзаменами найдётся день для прогулки, друзей и любимого фильма." },
+      { icon: "check", text: "Дедлайн перенесут, а у тебя уже всё готово. Отдыхать заранее особенно приятно." },
+      { icon: "tree", text: "В командном проекте тебе достанутся люди, с которыми захочется сделать ещё один." },
+      { icon: "pen", text: "Новое знакомство принесёт столько радости, что ты захочешь поблагодарить случай, который вас свёл." },
+      { icon: "heart", text: "После экзамена тебя встретят объятиями. Можно заранее выбрать, кого обнимать первым." },
+      { icon: "gift", text: "Сдашь проект пораньше и уйдёшь праздновать. Ноутбуку тоже положены каникулы." },
+      { icon: "snow", text: "На сессии удача будет занимать тебе место поближе к хорошим новостям." },
+      { icon: "star", text: "Твой ответ на экзамене окажется лучше, чем ты ожидал. Сегодня можно собой гордиться." },
+      { icon: "book", text: "Все тесты станут зелёными. Почти ёлочка, только для программиста." },
+      { icon: "coin", text: "Тебя пригласят на IT-стажировку, о которой ты мечтал. Первый шаг уже совсем близко." },
+      { icon: "moon", text: "В новом году получишь приглашение туда, куда давно хотел попасть. И пойдёшь с отличной компанией!" },
+      { icon: "check", text: "В чате группы появится «всем зачёт». Вот это уведомление ты точно запомнишь." },
+      { icon: "tree", text: "Песня, которую услышишь в январе, станет саундтреком твоего счастливого года. Подпевать разрешается громко." },
+      { icon: "pen", text: "Придумаешь изящное решение задачи. Захочется показать его другу — и друг оценит." },
+      { icon: "heart", text: "Впереди поездка, место у окна и приятный попутчик. Каникулы начнутся уже в дороге." },
+      { icon: "gift", text: "На сессии услышишь заветное «можете быть свободны». Выйдешь из кабинета с самой широкой улыбкой." },
+      { icon: "snow", text: "После последнего экзамена выпадет снег. Будет повод отпраздновать всё снежками." },
+      { icon: "star", text: "На собеседовании с тобой разговорятся о любимом проекте. Знакомиться с будущей командой окажется приятно." },
+      { icon: "book", text: "У твоего пет-проекта появится первый восторженный пользователь. Его «спасибо» захочется сохранить." },
+      { icon: "coin", text: "Домой поедешь с хорошими оценками и вкусняшками в рюкзаке. Тебя уже ждут!" },
+      { icon: "moon", text: "После сессии выспишься, встретишься с друзьями и забудешь, какой сегодня день. Каникулы удались." },
+      { icon: "check", text: "Эта сессия подарит тебе повод сказать «я молодец». И совершенно заслуженно." },
+    ];
+    const icons = {
+      star: "M32 6l6.3 17.5L57 25l-14.4 12 4.5 18L32 44.6 16.9 55l4.5-18L7 25l18.7-1.5L32 6Z",
+      book: "M32 18c-6-5-14-6-23-4v33c9-2 17-1 23 4 6-5 14-6 23-4V14c-9-2-17-1-23 4Zm0 0v33M15 23c4-.2 8 .1 12 2m-12 6c4-.2 8 .1 12 2m10-8c4-1.9 8-2.2 12-2m-12 10c4-1.9 8-2.2 12-2",
+      coin: "M54 32a22 22 0 1 1-44 0 22 22 0 1 1 44 0ZM32 15v4m0 26v4m9-23c-3-7-17-7-17 1 0 7 17 2 17 10 0 8-15 9-19 2",
+      moon: "M35 10a22 22 0 1 0 19 30A22 22 0 0 1 35 10Zm9 5v10m-5-5h10m3 5v7m-3.5-3.5h7",
+      check: "M20 11h20l9 9v32H15V11h5Zm20 0v10h9M23 34l6 6 13-13",
+      tree: "M32 7 20 23h6L15 37h7L10 51h44L42 37h7L38 23h6L32 7Zm0 44v7M28 34h1m8 8h1m-13 3h1",
+      pen: "m43 10 11 11-27 28-14 3 3-14 27-28Zm-7 7 11 11M16 38l11 11m6 5h20",
+      heart: "M32 52 12 32C-1 16 21 7 32 22c11-15 33-6 20 10L32 52Z",
+      gift: "M10 25h44v10H10zM15 35v19h34V35M32 25v29m0-29c-16 0-19-8-13-12 5-4 12 4 13 12Zm0 0c16 0 19-8 13-12-5-4-12 4-13 12Z",
+      snow: "M32 7v50M10 19l44 26m0-26L10 45m15-33 7 7 7-7m-14 40 7-7 7 7M10 28l10-3-3-10m30 34-3-10 10-3m0-8-10-3 3-10M17 49l3-10-10-3",
+    };
+    const wheel = document.querySelector(".wheel");
+    const spinButton = document.querySelector(".spin-button");
+    const status = document.querySelector(".game-status");
+    const dialog = document.querySelector("dialog");
+    const again = document.querySelector(".again");
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const svgNS = "http://www.w3.org/2000/svg";
+    const fullTurn = Math.PI * 2;
+    const sectors = Object.keys(icons);
+    const sliceDegrees = 360 / sectors.length;
+    const predictionCount = predictions.length + " предсказаний";
+    let rotation = 0;
+    let spinning = false;
+    let pendingResult;
+    let spinTimer;
+    let remainingPredictions = [];
+    let lastPrediction;
+
+    function randomSequence(seed) {
+      return () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+    }
+
+    function drawWheel() {
+      const ctx = wheel.getContext("2d");
+      const random = randomSequence(2741);
+      const slice = fullTurn / sectors.length;
+      const palette = [
+        ["#c65a65", "#812238", "#ffe4a9"], ["#f3d599", "#c88d48", "#552b41"],
+        ["#408078", "#19473f", "#fff1bd"], ["#fff1d2", "#d9b786", "#613344"],
+        ["#c65a65", "#812238", "#ffe4a9"], ["#f3d599", "#c88d48", "#552b41"],
+        ["#408078", "#19473f", "#fff1bd"], ["#fff1d2", "#d9b786", "#613344"],
+        ["#c65a65", "#812238", "#ffe4a9"], ["#408078", "#19473f", "#fff1bd"],
+      ];
+
+      function circle(radius, fill, stroke, width = 1) {
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, fullTurn);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
+      }
+
+      function star(x, y, radius, color) {
+        ctx.beginPath();
+        ctx.moveTo(x, y - radius);
+        ctx.quadraticCurveTo(x + radius * .15, y - radius * .15, x + radius * .72, y);
+        ctx.quadraticCurveTo(x + radius * .15, y + radius * .15, x, y + radius);
+        ctx.quadraticCurveTo(x - radius * .15, y + radius * .15, x - radius * .72, y);
+        ctx.quadraticCurveTo(x - radius * .15, y - radius * .15, x, y - radius);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      ctx.translate(500, 500);
+      const rim = ctx.createLinearGradient(-350, -430, 335, 430);
+      rim.addColorStop(0, "#fff3b7");
+      rim.addColorStop(.24, "#a96e46");
+      rim.addColorStop(.45, "#f7d084");
+      rim.addColorStop(.58, "#fff0ae");
+      rim.addColorStop(.78, "#a86740");
+      rim.addColorStop(1, "#eaba70");
+      circle(496, rim, "#ffe6b0", 3);
+      circle(487, "#613049", "#9d663f", 2);
+      circle(481, "#301a31", "#ffdd9c", 2);
+      circle(453, "#be8a58", "#bd8250", 2);
+
+      sectors.forEach((icon, index) => {
+        const [light, dark, ink] = palette[index];
+        const angle = -Math.PI / 2 + index * slice;
+        const start = angle - slice / 2;
+        const finish = angle + slice / 2;
+        const fill = ctx.createRadialGradient(0, 0, 135, 0, 0, 443);
+        fill.addColorStop(0, dark);
+        fill.addColorStop(.79, light);
+        fill.addColorStop(1, dark);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, 449, start, finish);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = "#ffda99";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.clip();
+        for (let dot = 0; dot < 490; dot++) {
+          const direction = start + random() * slice;
+          const distance = 170 + random() * 280;
+          ctx.fillStyle = dot % 3 ? "#fff2c525" : "#39143129";
+          const size = .65 + random() * 2;
+          ctx.fillRect(Math.cos(direction) * distance, Math.sin(direction) * distance, size, size);
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.rotate(index * slice);
+        ctx.globalAlpha = .65;
+        star(0, -395, 13, ink);
+        star(-31, -375, 4, ink);
+        star(31, -375, 4, ink);
+        star(0, -235, 8, ink);
+        ctx.globalAlpha = 1;
+        ctx.translate(0, -310);
+        circle(50, null, ink + "55", 1.6);
+        ctx.rotate(-index * slice);
+        ctx.translate(-29, -29);
+        ctx.scale(.9, .9);
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2.8;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.stroke(new Path2D(icons[icon]));
+        ctx.restore();
+      });
+
+      circle(449, null, "#ffeab5", 3);
+      circle(439, null, "#fff0bd81", 1.5);
+      circle(179, null, "#ffde905f", 2);
+      circle(162, null, "#fff0b0ad", 2);
+
+      for (let index = 0; index < 60; index++) {
+        const angle = index * fullTurn / 60 - Math.PI / 2;
+        const x = Math.cos(angle) * 467;
+        const y = Math.sin(angle) * 467;
+        ctx.save();
+        ctx.translate(x, y);
+        if (index % 3 === 0) star(0, 0, 7.8, "#ffdf9a");
+        else circle(index % 2 ? 2.4 : 3.4, "#e7b974");
+        ctx.restore();
+      }
+    }
+
+    function drawGarland() {
+      const wire = document.querySelector(".garland-wire");
+      const bulbs = document.querySelector("#garland-bulbs");
+      const random = randomSequence(27);
+      const colors = ["#ffbc74", "#ed819d", "#9edac4", "#d5a9ed", "#f7d890"];
+      const length = wire.getTotalLength();
+      for (let i = 0; i < 32; i++) {
+        const point = wire.getPointAtLength(length * (i + .39) / 32);
+        const bulb = document.createElementNS(svgNS, "g");
+        bulb.setAttribute("class", "bulb");
+        bulb.setAttribute("transform", "translate(" + point.x + " " + point.y + ") rotate(" + ((random() - .5) * 29) + ")");
+        bulb.style.setProperty("--bulb", colors[i % colors.length]);
+        bulb.style.setProperty("--period", (1.3 + random() * 2.6) + "s");
+        bulb.style.setProperty("--delay", (-random() * 4) + "s");
+        bulb.innerHTML = '<ellipse class="glow" cy="10" rx="8" ry="9"/><rect class="socket" x="-2.6" y="-1" width="5.2" height="5" rx="1"/><path class="glass" d="M-2.4 3C-6 8-4.9 15 0 16c4.9-1 6-8 2.4-13Z"/><ellipse class="shine" cx="-1.2" cy="8" rx=".8" ry="2"/>';
+        bulbs.append(bulb);
+      }
+    }
+
+    function drawBranches() {
+      const art = document.createElementNS(svgNS, "g");
+      art.id = "fir";
+      const paths = [
+        [5, 245, 35, 101, 9, 33], [-18, 245, 53, 105, 113, 56],
+        [-13, 253, 80, 175, 190, 133], [5, 267, 121, 186, 233, 169],
+        [3, 267, 100, 242, 277, 206], [51, 264, 158, 234, 350, 240],
+        [101, 267, 236, 250, 452, 258], [-9, 246, 40, 170, 55, 96],
+      ];
+      const greens = ["#285448", "#3b6757", "#517562", "#678373", "#89a080"];
+      const random = randomSequence(4481);
+      let lines = "";
+
+      paths.forEach(([x0, y0, x1, y1, x2, y2], branch) => {
+        lines += '<path d="M' + x0 + " " + y0 + "Q" + x1 + " " + y1 + " " + x2 + " " + y2 + '" stroke="#766b52" stroke-width="2.4" opacity=".8"/>';
+        for (let k = 0; k < 98; k++) {
+          const t = .08 + .91 * k / 98;
+          const fromBase = 1 - t;
+          const x = fromBase ** 2 * x0 + 2 * fromBase * t * x1 + t ** 2 * x2;
+          const y = fromBase ** 2 * y0 + 2 * fromBase * t * y1 + t ** 2 * y2;
+          const heading = Math.atan2(fromBase * (y1 - y0) + t * (y2 - y1), fromBase * (x1 - x0) + t * (x2 - x1));
+          const angle = heading + (k % 2 ? 1 : -1) * (.44 + random() * .95);
+          const length = (13 + random() * 29) * (1 - .68 * t) * (1.08 - branch * .035);
+          const endX = x + Math.cos(angle) * length;
+          const endY = y + Math.sin(angle) * length;
+          const color = greens[Math.floor(random() * greens.length)];
+          lines += '<path d="M' + x.toFixed(1) + " " + y.toFixed(1) + "Q" + (endX * .53 + x * .47 + 4).toFixed(1) + " " + (endY * .53 + y * .47).toFixed(1) + " " + endX.toFixed(1) + " " + endY.toFixed(1) + '" stroke="' + color + '" opacity="' + (.45 + random() * .5).toFixed(2) + '" stroke-width="' + (.65 + random() * .85).toFixed(2) + '"/>';
+        }
+      });
+
+      const berries = [[72, 188], [85, 181], [77, 174], [154, 218], [163, 211], [171, 221], [214, 242], [223, 235], [234, 238]];
+      art.innerHTML = '<g fill="none" stroke-linecap="round">' + lines + '</g><g>' + berries.map(([x, y], i) =>
+        '<circle cx="' + x + '" cy="' + y + '" r="' + (3.4 + (i % 3) * .65) + '" fill="' + (i % 2 ? "#b75165" : "#873350") + '" stroke="#e7998475"/><circle cx="' + (x - 1.2) + '" cy="' + (y - 1.2) + '" r=".85" fill="#f3b39a"/>'
+      ).join("") + "</g>";
+      document.querySelector("body > svg defs").append(art);
+    }
+
+    function sizeCanvas(canvas, width, height) {
+      const scale = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      return ctx;
+    }
+
+    function startSnow() {
+      const canvas = document.querySelector(".snow");
+      const random = randomSequence(71);
+      let width, height, flakes, ctx, frame, last;
+
+      function paint(time) {
+        const elapsed = last ? Math.min((time - last) / 1000, .05) : 0;
+        last = time;
+        ctx.clearRect(0, 0, width, height);
+        for (const flake of flakes) {
+          ctx.globalAlpha = flake.opacity;
+          ctx.fillStyle = flake.color;
+          ctx.beginPath();
+          const x = flake.x + Math.sin(flake.y * .017 + flake.phase) * flake.drift;
+          ctx.arc(x, flake.y, flake.radius, 0, fullTurn);
+          ctx.fill();
+          if (flake.cross) {
+            ctx.fillRect(x - flake.radius * 2, flake.y - .39, flake.radius * 4, .78);
+            ctx.fillRect(x - .39, flake.y - flake.radius * 2, .78, flake.radius * 4);
+          }
+          flake.y += flake.speed * elapsed;
+          if (flake.y > height + 5) flake.y = -5;
+        }
+        if (!motion.matches) frame = requestAnimationFrame(paint);
+      }
+
+      function reset() {
+        cancelAnimationFrame(frame);
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        ctx = sizeCanvas(canvas, width, height);
+        flakes = Array.from({ length: Math.min(290, Math.round(width * height / 4600)) }, (_, i) => ({
+          x: random() * width, y: random() * height, radius: .55 + random() ** 2 * 1.65,
+          opacity: .19 + random() * .56, speed: 10 + random() * 26, drift: 4 + random() * 16,
+          phase: random() * fullTurn, color: i % 4 ? "#fff5e6" : "#ffd18e", cross: i % 14 === 0,
+        }));
+        last = 0;
+        paint(0);
+      }
+
+      new ResizeObserver(reset).observe(canvas);
+      motion.addEventListener("change", reset);
+    }
+
+    const confettiCanvas = document.querySelector(".confetti");
+    let confettiFrame;
+
+    function stopConfetti() {
+      cancelAnimationFrame(confettiFrame);
+      if (typeof confettiCanvas.hidePopover === "function") confettiCanvas.hidePopover();
+      confettiCanvas.hidden = true;
+    }
+
+    function celebrate() {
+      if (motion.matches) return;
+      stopConfetti();
+      const bounds = dialog.getBoundingClientRect();
+      const width = document.documentElement.clientWidth;
+      const height = innerHeight;
+      confettiCanvas.hidden = false;
+      if (typeof confettiCanvas.showPopover === "function") confettiCanvas.showPopover();
+      const ctx = sizeCanvas(confettiCanvas, width, height);
+      const colors = ["#ffdb93", "#f79a9a", "#8ed1bc", "#fff4d9", "#c8a9e3"];
+      const pieces = Array.from({ length: 130 }, (_, i) => {
+        const side = i % 2 ? 1 : -1;
+        return {
+          x: Math.max(12, Math.min(width - 12, bounds.left + bounds.width * (side > 0 ? .9 : .1))),
+          y: bounds.top + bounds.height * .63,
+          dx: side * (55 + Math.random() * 270), dy: -100 - Math.random() * 335,
+          angle: Math.random() * fullTurn, speed: (Math.random() - .5) * 14,
+          size: 2.5 + Math.random() * 6.5, color: colors[i % colors.length],
+        };
+      });
+      const start = performance.now();
+
+      function paint(now) {
+        const time = (now - start) / 1000;
+        ctx.clearRect(0, 0, width, height);
+        ctx.globalAlpha = Math.min(1, (2.55 - time) * 1.35);
+        for (const piece of pieces) {
+          ctx.save();
+          ctx.translate(piece.x + piece.dx * time, piece.y + piece.dy * time + 190 * time ** 2);
+          ctx.rotate(piece.angle + piece.speed * time);
+          ctx.fillStyle = piece.color;
+          ctx.fillRect(-piece.size / 2, -piece.size / 3, piece.size, piece.size * .64);
+          ctx.restore();
+        }
+        if (time < 2.5) confettiFrame = requestAnimationFrame(paint);
+        else stopConfetti();
+      }
+      confettiFrame = requestAnimationFrame(paint);
+    }
+
+    function finishSpin() {
+      if (!spinning) return;
+      clearTimeout(spinTimer);
+      const { prediction } = pendingResult;
+      rotation = pendingResult.angle;
+      wheel.classList.remove("is-spinning");
+      wheel.style.setProperty("--angle", rotation + "deg");
+      spinning = false;
+      spinButton.disabled = false;
+      document.querySelector(".prediction").textContent = prediction.text;
+      document.querySelector(".result-icon").innerHTML =
+        '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="' + icons[prediction.icon] + '"/></svg>';
+      status.textContent = "Предсказание готово!";
+      dialog.showModal();
+      again.focus({ preventScroll: true });
+      celebrate();
+    }
+
+    function spin() {
+      if (spinning || dialog.open) return;
+      if (remainingPredictions.length === 0) {
+        remainingPredictions = [...predictions];
+        for (let index = remainingPredictions.length - 1; index > 0; index--) {
+          const other = Math.floor(Math.random() * (index + 1));
+          [remainingPredictions[index], remainingPredictions[other]] =
+            [remainingPredictions[other], remainingPredictions[index]];
+        }
+        const finalIndex = remainingPredictions.length - 1;
+        if (remainingPredictions[finalIndex] === lastPrediction) {
+          [remainingPredictions[0], remainingPredictions[finalIndex]] =
+            [remainingPredictions[finalIndex], remainingPredictions[0]];
+        }
+      }
+      const prediction = remainingPredictions.pop();
+      lastPrediction = prediction;
+      const sector = sectors.indexOf(prediction.icon);
+      const offset = (Math.random() - .5) * sliceDegrees * .58;
+      const angle = ((-sector * sliceDegrees + offset) % 360 + 360) % 360;
+      const distance = (angle - rotation + 360) % 360;
+      pendingResult = { prediction, angle };
+      spinning = true;
+      spinButton.disabled = true;
+      status.textContent = "Колесо крутится…";
+
+      if (motion.matches) {
+        finishSpin();
+        return;
+      }
+
+      wheel.getBoundingClientRect();
+      wheel.classList.add("is-spinning");
+      wheel.style.setProperty("--angle", (rotation + 360 * 5 + distance) + "deg");
+      spinTimer = setTimeout(finishSpin, 4350);
+    }
+
+    wheel.addEventListener("transitionend", (event) => {
+      if (event.propertyName === "transform") finishSpin();
+    });
+    motion.addEventListener("change", () => {
+      if (motion.matches) {
+        stopConfetti();
+        finishSpin();
+      }
+    });
+    spinButton.addEventListener("click", spin);
+    again.addEventListener("click", () => {
+      dialog.close("again");
+      spin();
+    });
+    document.querySelector(".result-close").addEventListener("click", () => dialog.close("dismissed"));
+    dialog.addEventListener("close", () => {
+      if (dialog.open) return;
+      stopConfetti();
+      if (!spinning) {
+        status.textContent = predictionCount;
+        spinButton.focus({ preventScroll: true });
+      }
+    });
+
+    status.textContent = predictionCount;
+    drawWheel();
+    drawGarland();
+    drawBranches();
+    startSnow();
+  </script>
+</body>
+</html>
